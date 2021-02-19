@@ -312,7 +312,7 @@ response: HttpResponse = client.send_request(request)
 
 response.raise_for_status()  # raises an error if your response is not good
 
-# get all chunks
+# iterate over the chunks in your stream
 for chunk in response.stream_download(None):
     ...
 ```
@@ -325,7 +325,7 @@ response: HttpResponse = client.send_request(request)
 
 response.raise_for_status()  # raises an error if your response is not good
 
-# get all chunks
+# iterate over the chunks in your stream
 async for chunk in response.stream_download(None):
     ...
 ```
