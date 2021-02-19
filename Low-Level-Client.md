@@ -321,7 +321,7 @@ for chunk in response.stream_download(None):
 
 ```python
 
-response: HttpResponse = client.send_request(request)
+response: AsyncHttpResponse = await client.send_request(request)
 
 response.raise_for_status()  # raises an error if your response is not good
 
