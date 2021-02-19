@@ -86,7 +86,7 @@ client = PetsClient(
 )
 ```
 
-Make sure to close your clients and credentials after using as well to avoid unclosed client sessions!
+Make sure to close your clients and credentials after using to avoid unclosed client sessions!
 
 #### Logging
 
