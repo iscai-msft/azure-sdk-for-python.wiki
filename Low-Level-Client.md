@@ -14,7 +14,7 @@ The basic structure of calls with low-level clients is:
 
 We will go into each step in the following sections
 
-### 1. Initialize Your Client
+## 1. Initialize Your Client
 
 First you import your client from the namespace of your package. For example, let's say your namespace is `azure.pets` and your client's name
 is `PetsClient`. Your import would look like
@@ -27,7 +27,7 @@ Most clients require authenticating through their `credential` parameter. Depend
 
 Additionally, most of our clients accept an `endpoint` parameter at initialization, usually a link to your own resource.
 
-#### Authenticating with AAD
+### Authenticating with AAD
 
 Depending on your library, our clients support authenticating with an [Azure Active Directory (AAD) token credential][aad_authentication]. We always recommend
 using a [credential type][identity_credentials] obtained from the [`azure-identity`][azure_identity_docs] library for AAD authentication. For this example,
@@ -52,7 +52,7 @@ client = PetsClient(
 )
 ```
 
-#### Authenticating with [`AzureKeyCredential`][azure_key_credential]
+### Authenticating with [`AzureKeyCredential`][azure_key_credential]
 
 Some libraries support authenticating with an [`AzureKeyCredential`][azure_key_credential]. The following code snippet shows you how to authenticate with an
 [`AzureKeyCredential`][azure_key_credential]
@@ -68,27 +68,7 @@ client = PetsClient(
 )
 ```
 
-#### Async Clients
-
-Initializing and authenticating an async client is largely the same as doing so for a sync client, what changes is the location. Async clients reside
-in the `aio` folder of the namespace. Authenticating with [Azure Active Directory (AAD) token credential][aad_authentication] also differs,
-as you will have to use the async version of each credential.
-
-Below, we create an async client and authenticate with async [`DefaultAzureCredential`][default_azure_credential]
-
-```python
-from azure.identity.aio import DefaultAzureCredential
-from azure.pets.aio import PetsClient
-
-client = PetsClient(
-    endpoint="https://myPets",
-    credential=DefaultAzureCredential()
-)
-```
-
-Make sure to close your clients and credentials after using to avoid unclosed client sessions!
-
-### 2. Create a Request
+## 2. Create a Request
 
 Next, you need to create the request you want to be sent to the service.
 
@@ -96,7 +76,7 @@ You have two options here: create the `HttpRequest` fully by yourself, or enlist
 
 When creating your `HttpRequest`, always refer to your service's REST API docs to see what they should look like.
 
-#### Create Your Own `HttpRequest`
+### Create Your Own `HttpRequest`
 
 Creating an `HttpRequest` by yourself offers you the most flexibility, and is always a great fallback option.
 
@@ -141,7 +121,7 @@ request.format_parameters(
 )
 ```
 
-#### Use our Request Preparers
+### Use our Request Preparers
 
 We also offer request preparers to help you create requests for each of the documented endpoints. These preparers are included in the `protocol` folder of our libraries. With the request preparers, we handle things like
 the URL path and formatting query and header parameters. We also provide better intellisense, so you know just what to pass to our preparers.
@@ -154,6 +134,7 @@ We allow two ways to assert the API version you would like when using our reques
 Let's make the same call as in the [previous example](#create-your-own-httprequest "Create Your Own `HttpRequest`").
 
 1. Directly import the API version of the request preparers you want to use
+
     ```python
     from azure.pets.protocol.v3_0 import PetsPreparers
     from azure.core.pipeline.transport import HttpRequest
@@ -203,11 +184,9 @@ Let's make the same call as in the [previous example](#create-your-own-httpreque
     )
     ```
 
-### 3. Send the Request
+## 3. Send the Request
 
 Now, we pass this request to your client's `send_request` method.
-
-#### Sync send_request
 
 ```python
 from azure.pets import PetsClient
@@ -218,22 +197,11 @@ from azure.core.pipeline.transport import HttpResponse
 response: HttpResponse = client.send_request(request)
 ```
 
-#### Async send_request
-
-```python
-from azure.pets.aio import PetsClient
-from azure.core.pipeline.transport import AsyncHttpResponse
-
-# Create your request. See above examples for how to.
-
-response: AsyncHttpResponse = await client.send_request(request)
-```
-
-### 4. Handle the Response
+## 4. Handle the Response
 
 Our `send_request` call returns an `HttpResponse`.
 
-#### Error handling
+### Error handling
 
 The response you get back from `send_request` will not automatically raise if your response is an error.
 If you wish to raise an error if your response is bad, call `.raise_for_status()` on your returned
@@ -241,16 +209,13 @@ response. This will raise an [exception defined in `azure-core`][azure_core_exce
 Otherwise, nothing will happen.
 
 
-#### JSON response
+### JSON response
 
 If the response you get back should be a `json` object, you can call `.json()` on your response
 to get it `json`-deserialized.
 
 
 Putting this all together, see our code snippets for how you can deal with your response object
-in both sync and async code
-
-#### Sync response handling
 
 ```python
 
@@ -263,7 +228,71 @@ json_response = response.json()  # get your response as a json object
 # Now play with your JSON response!
 ```
 
-#### Async response handling
+
+### Stream Downloading
+
+We also offer a way to get a generator for streaming yor response body's data, it is method `stream_download()`
+on your response object.
+
+```python
+
+response: HttpResponse = client.send_request(request)
+
+response.raise_for_status()  # raises an error if your response is not good
+
+# iterate over the chunks in your stream
+for chunk in response.stream_download(None):
+    ...
+```
+
+
+## Async Clients
+
+All of our low-level client libraries also include async clients. A lot of the code you write using sync and async clients will be the same
+(i.e. request preparation is completely sansio, so this portion of your code will look the same). This section will only include example code
+for the sections that are different
+
+### Initializing Your Async Client
+
+Initializing and authenticating an async client is largely the same as doing so for [a sync client](#1-initialize-your-client "Initialize Your Client"),
+what changes is the import location. Async clients reside
+in the `aio` folder of the namespace.
+
+Authenticating with [Azure Active Directory (AAD) token credential][aad_authentication] also differs,
+as you will have to use the async version of each credential.
+
+Below, we create an async client and authenticate with async [`DefaultAzureCredential`][default_azure_credential]
+
+```python
+from azure.identity.aio import DefaultAzureCredential
+from azure.pets.aio import PetsClient
+
+
+client = PetsClient(
+    endpoint="https://myPets",
+    credential=DefaultAzureCredential()
+)
+```
+
+Make sure to close your clients and credentials after using to avoid unclosed client sessions!
+
+### Async send_request
+
+As you are making an async network call, you need to await the response of `.send_request()`.
+
+```python
+from azure.pets.aio import PetsClient
+from azure.core.pipeline.transport import AsyncHttpResponse
+
+# Create your request. See above examples for how to.
+
+response: AsyncHttpResponse = await client.send_request(request)
+```
+
+### Async Response Handling
+
+The main difference between [sync](#4-handle-the-response "Handle the Response") and async response handling is
+the need to first load the whole response so following sync methods can access the response's body.
 
 ```python
 
@@ -278,25 +307,11 @@ json_response = response.json()  # get your response as a json object
 # Now play with your JSON response!
 ```
 
-#### Stream downloading
+### Async Stream Downloading
 
-We also offer a way to get a generator for streaming yor response body's data, it is method `stream_download()`
-on your response object.
-
-##### Sync stream downloading
-
-```python
-
-response: HttpResponse = client.send_request(request)
-
-response.raise_for_status()  # raises an error if your response is not good
-
-# iterate over the chunks in your stream
-for chunk in response.stream_download(None):
-    ...
-```
-
-##### Async stream downloading
+Async stream downloading differs from [sync stream downloading](#stream-downloading), as users have
+to asynchronously loop over the chunks in your stream. This is because async network calls
+will be made to retrieve your chunks.
 
 ```python
 
@@ -311,7 +326,7 @@ async for chunk in response.stream_download(None):
 
 ## Troubleshooting
 
-### Error Handling
+### Errors
 
 All errors thrown by `.raise_for_error()` are [exceptions defined in `azure-core`][azure_core_exceptions].
 
@@ -322,7 +337,7 @@ Our low-level clients also have logging support. They use the standard
 Basic information about HTTP sessions (URLs, headers, etc.) is logged at INFO
 level.
 
-Detailed DEBUG level logging, including request/response bodies and unredacted
+Detailed DEBUG level logging, including request/response bodies and un-redacted
 headers, can be enabled on a client with the `logging_enable` keyword argument.
 
 ```python
