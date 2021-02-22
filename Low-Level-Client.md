@@ -88,27 +88,6 @@ client = PetsClient(
 
 Make sure to close your clients and credentials after using to avoid unclosed client sessions!
 
-#### Logging
-
-Our low-level clients also have logging support. They use the standard
-[logging][python_logging] library for logging.
-Basic information about HTTP sessions (URLs, headers, etc.) is logged at INFO
-level.
-
-Detailed DEBUG level logging, including request/response bodies and unredacted
-headers, can be enabled on a client with the `logging_enable` keyword argument.
-
-```python
-from azure.identity import DefaultAzureCredential
-from azure.pets import PetsClient
-
-client = PetsClient(
-    endpoint="https://myPets",
-    credential=DefaultAzureCredential(),
-    logging_enable=True
-)
-```
-
 ### 2. Create a Request
 
 Next, you need to create the request you want to be sent to the service.
@@ -328,6 +307,33 @@ response.raise_for_status()  # raises an error if your response is not good
 # iterate over the chunks in your stream
 async for chunk in response.stream_download(None):
     ...
+```
+
+## Troubleshooting
+
+### Error Handling
+
+All errors thrown by `.raise_for_error()` are [exceptions defined in `azure-core`][azure_core_exceptions].
+
+### Logging
+
+Our low-level clients also have logging support. They use the standard
+[logging][python_logging] library for logging.
+Basic information about HTTP sessions (URLs, headers, etc.) is logged at INFO
+level.
+
+Detailed DEBUG level logging, including request/response bodies and unredacted
+headers, can be enabled on a client with the `logging_enable` keyword argument.
+
+```python
+from azure.identity import DefaultAzureCredential
+from azure.pets import PetsClient
+
+client = PetsClient(
+    endpoint="https://myPets",
+    credential=DefaultAzureCredential(),
+    logging_enable=True
+)
 ```
 
 <!-- LINKS -->
