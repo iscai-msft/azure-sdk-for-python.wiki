@@ -89,12 +89,11 @@ example for how to create an `HttpRequest`. Here we `POST` a `json` body to a se
 ```python
 from azure.core.pipeline.transport import HttpRequest
 
-
 # Can use any of the following urls, the request will end up the same
 # Relative urls are relative to the `endpoint` param you pass your client
 
-absolute_url = "https://myPets/v3.0/cutePets"
-relative_url = "/v3.0/cutePets"
+absolute_url = "https://myPets/cutePets"
+relative_url = "/cutePets"
 
 request = HttpRequest("POST", relative_url,
     json={
@@ -116,7 +115,7 @@ request = HttpRequest("POST", relative_url,
 # now we format the query parameters
 request.format_parameters(
     {
-        "petOwnerName": "azure",
+        "api-version": "v3.0",
     }
 )
 ```
@@ -154,7 +153,6 @@ Let's make the same call as in the [previous example](#create-your-own-httpreque
                 }
             ]
         },
-        pet_owner_name="azure",
     )
     ```
 
@@ -179,8 +177,7 @@ Let's make the same call as in the [previous example](#create-your-own-httpreque
                     "favoriteFood": "fish"
                 }
             ]
-        },
-        pet_owner_name="azure",
+        }
     )
     ```
 
@@ -322,6 +319,104 @@ response.raise_for_status()  # raises an error if your response is not good
 # iterate over the chunks in your stream
 async for chunk in response.stream_download(None):
     ...
+```
+
+## Examples
+
+See our code examples for the full end-to-end scenario of our low-level client using both
+[raw requests](#using-raw-requests) and [our request preparers](#using-our-request-preparers).
+
+### Using Raw Requests
+
+```python
+from azure.core.credentials import AzureKeyCredential
+from azure.pets import PetsClient
+from azure.core.pipeline.transport import HttpRequest, HttpResponse
+from azure.core.exceptions import HttpResponseError
+
+credential: str = "myCredential"
+client = PetsClient(
+    endpoint="https://myPets",
+    credential=AzureKeyCredential(credential)
+)
+
+request = HttpRequest("POST", "/cutePets",
+    json={
+        "pets": [
+            {
+                "name": "Fido",
+                "age": 42,
+                "favoriteFood": "meat"
+            },
+            {
+                "name": "Bessie",
+                "age": 1,
+                "favoriteFood": "fish"
+            }
+        ]
+    }
+)
+
+# now we format the query parameters
+request.format_parameters(
+    {
+        "api-version": "v3.0",
+    }
+)
+
+response: HttpResponse = client.send_request(request)
+
+try:
+    response.raise_for_status()
+    json_response = response.json()
+    # Play with your response!
+except HttpResponseError:
+    print(f"Failed with status code {response.status_code}")
+    print(json.dumps(response.json(), indent=True))
+```
+
+### Using Our Request Preparers
+
+```python
+from azure.core.credentials import AzureKeyCredential
+from azure.pets import PetsClient
+from azure.pets.protocol import PetsPreparers
+from azure.core.pipeline.transport import HttpRequest, HttpResponse
+from azure.core.exceptions import HttpResponseError
+
+credential: str = "myCredential"
+client = PetsClient(
+    endpoint="https://myPets",
+    credential=AzureKeyCredential(credential)
+)
+
+request: HttpRequest = PetsPreparers.prepare_cute_pets(
+    api_version="v3.0",
+    body={
+        "pets": [
+            {
+                "name": "Fido",
+                "age": 42,
+                "favoriteFood": "meat"
+            },
+            {
+                "name": "Bessie",
+                "age": 1,
+                "favoriteFood": "fish"
+            }
+        ]
+    }
+)
+
+response: HttpResponse = client.send_request(request)
+
+try:
+    response.raise_for_status()
+    json_response = response.json()
+    # Play with your response!
+except HttpResponseError:
+    print(f"Failed with status code {response.status_code}")
+    print(json.dumps(response.json(), indent=True))
 ```
 
 ## Troubleshooting
