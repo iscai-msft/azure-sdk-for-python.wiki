@@ -109,14 +109,8 @@ request = HttpRequest("POST", relative_url,
                 "favoriteFood": "fish"
             }
         ]
-    }
-)
-
-# now we format the query parameters
-request.format_parameters(
-    {
-        "api-version": "v3.0",
-    }
+    },
+    query={"api-version": "v3.0"}
 )
 ```
 
@@ -135,10 +129,10 @@ Let's make the same call as in the [previous example](#create-your-own-httpreque
 1. Directly import the API version of the request preparers you want to use
 
     ```python
-    from azure.pets.protocol.v3_0 import PetsPreparers
+    from azure.pets.protocol.v3_0 import prepare_cute_pets
     from azure.core.pipeline.transport import HttpRequest
 
-    request: HttpRequest = PetsPreparers.prepare_cute_pets(
+    request: HttpRequest = prepare_cute_pets(
         body={
             "pets": [
                 {
@@ -159,10 +153,10 @@ Let's make the same call as in the [previous example](#create-your-own-httpreque
 2. Import our multi-API request preparers, and pass the API version through the required positional parameter `api_version`
 
     ```python
-    from azure.pets.protocol import PetsPreparers
+    from azure.pets.protocol import prepare_cute_pets
     from azure.core.pipeline.transport import HttpRequest
 
-    request: HttpRequest = PetsPreparers.prepare_cute_pets(
+    request: HttpRequest = prepare_cute_pets(
         api_version="v3.0",
         body={
             "pets": [
@@ -354,14 +348,8 @@ request = HttpRequest("POST", "/cutePets",
                 "favoriteFood": "fish"
             }
         ]
-    }
-)
-
-# now we format the query parameters
-request.format_parameters(
-    {
-        "api-version": "v3.0",
-    }
+    },
+    query={"api-version": "v3.0"}
 )
 
 response: HttpResponse = client.send_request(request)
@@ -380,7 +368,7 @@ except HttpResponseError:
 ```python
 from azure.core.credentials import AzureKeyCredential
 from azure.pets import PetsClient
-from azure.pets.protocol import PetsPreparers
+from azure.pets.protocol import prepare_cute_pets
 from azure.core.pipeline.transport import HttpRequest, HttpResponse
 from azure.core.exceptions import HttpResponseError
 
@@ -390,7 +378,7 @@ client = PetsClient(
     credential=AzureKeyCredential(credential)
 )
 
-request: HttpRequest = PetsPreparers.prepare_cute_pets(
+request: HttpRequest = prepare_cute_pets(
     api_version="v3.0",
     body={
         "pets": [
