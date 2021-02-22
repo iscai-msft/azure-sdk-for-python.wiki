@@ -72,7 +72,7 @@ client = PetsClient(
 
 Next, you need to create the request you want to be sent to the service.
 
-You have two options here: create the `HttpRequest` fully by yourself, or enlist the help of our request preparers.
+You have two options here: [create the `HttpRequest` fully by yourself](#create-your-own-httprequest), or [enlist the help of our request preparers](#use-our-request-preparers).
 
 When creating your `HttpRequest`, always refer to your service's REST API docs to see what they should look like.
 
