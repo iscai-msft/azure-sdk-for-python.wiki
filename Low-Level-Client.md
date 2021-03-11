@@ -87,7 +87,7 @@ Below is a code
 example for how to create an `HttpRequest`. Here we `POST` a `json` body to a service's `3.0` endpoint.
 
 ```python
-from azure.core.pipeline.transport import HttpRequest
+from azure.core.protocol import HttpRequest
 
 # Can use any of the following urls, the request will end up the same
 # Relative urls are relative to the `endpoint` param you pass your client
@@ -110,7 +110,7 @@ request = HttpRequest("POST", relative_url,
             }
         ]
     },
-    query={"api-version": "v3.0"}
+    params={"api-version": "v3.0"}
 )
 ```
 
@@ -130,7 +130,7 @@ Let's make the same call as in the [previous example](#create-your-own-httpreque
 
     ```python
     from azure.pets.protocol.v3_0 import prepare_cute_pets
-    from azure.core.pipeline.transport import HttpRequest
+    from azure.core.protocol import HttpRequest
 
     request: HttpRequest = prepare_cute_pets(
         body={
@@ -154,7 +154,7 @@ Let's make the same call as in the [previous example](#create-your-own-httpreque
 
     ```python
     from azure.pets.protocol import prepare_cute_pets
-    from azure.core.pipeline.transport import HttpRequest
+    from azure.core.protocol import HttpRequest
 
     request: HttpRequest = prepare_cute_pets(
         api_version="v3.0",
@@ -181,7 +181,7 @@ Now, we pass this request to your client's `send_request` method.
 
 ```python
 from azure.pets import PetsClient
-from azure.core.pipeline.transport import HttpResponse
+from azure.core.protocol import HttpResponse
 
 # Create your request. See above examples for how to.
 
@@ -222,18 +222,15 @@ json_response = response.json()  # get your response as a json object
 
 ### Stream Downloading
 
-We also offer a way to get a generator for streaming yor response body's data, it is method `stream_download()`
-on your response object.
+We also offer a way to stream downloading using context managers. To stream,
+you have to pass `stream_response=True` to your `send_request` call and context
+manage the resultant stream to avoid unclosed sockets and memory leaks.
 
 ```python
-
-response: HttpResponse = client.send_request(request)
-
-response.raise_for_status()  # raises an error if your response is not good
-
 # iterate over the chunks in your stream
-for chunk in response.stream_download(None):
-    ...
+with client.send_request(request, stream_response=True) as response:
+  response.raise_for_status()
+  bytes = [d for d in response.iter_bytes()]
 ```
 
 
@@ -273,7 +270,7 @@ As you are making an async network call, you need to await the response of `.sen
 
 ```python
 from azure.pets.aio import PetsClient
-from azure.core.pipeline.transport import AsyncHttpResponse
+from azure.core.protocol import AsyncHttpResponse
 
 # Create your request. See above examples for how to.
 
@@ -300,19 +297,13 @@ json_response = response.json()  # get your response as a json object
 
 ### Async Stream Downloading
 
-Async stream downloading differs from [sync stream downloading](#stream-downloading), as users have
-to asynchronously loop over the chunks in your stream. This is because async network calls
-will be made to retrieve your chunks.
+Async stream downloading differs from [sync stream downloading](#stream-downloading), as users have to
+use async context management and iteration to accommodate network calls. 
 
 ```python
-
-response: AsyncHttpResponse = await client.send_request(request)
-
-response.raise_for_status()  # raises an error if your response is not good
-
 # iterate over the chunks in your stream
-async for chunk in response.stream_download(None):
-    ...
+async with client.send_request(request) as response:
+  bytes = [d async for d in response.iter_bytes()]
 ```
 
 ## Examples
