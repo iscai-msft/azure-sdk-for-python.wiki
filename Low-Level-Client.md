@@ -316,7 +316,7 @@ See our code examples for the full end-to-end scenario of our low-level client u
 ```python
 from azure.core.credentials import AzureKeyCredential
 from azure.pets import PetsClient
-from azure.core.pipeline.transport import HttpRequest, HttpResponse
+from azure.core.protocol import HttpRequest, HttpResponse
 from azure.core.exceptions import HttpResponseError
 
 credential: str = "myCredential"
@@ -360,7 +360,7 @@ except HttpResponseError:
 from azure.core.credentials import AzureKeyCredential
 from azure.pets import PetsClient
 from azure.pets.protocol import prepare_cute_pets
-from azure.core.pipeline.transport import HttpRequest, HttpResponse
+from azure.core.protocol import HttpRequest, HttpResponse
 from azure.core.exceptions import HttpResponseError
 
 credential: str = "myCredential"
