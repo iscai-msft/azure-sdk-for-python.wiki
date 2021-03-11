@@ -1,5 +1,9 @@
 # Python Low-Level Client
 
+## Code Snippets
+
+If you want to jump straight to sample code, go see our [examples](#examples). In the following sections, we break down each section in the example code.
+
 ## What is a Low-Level Client
 
 Our low-level clients provide simple, reliable connection to raw HTTP for previews and advanced usage. We provide caller `send_request` on the client to send requests to the service.
