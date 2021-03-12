@@ -344,7 +344,7 @@ request = HttpRequest("POST", "/cutePets",
             }
         ]
     },
-    query={"api-version": "v3.0"}
+    params={"api-version": "v3.0"}
 )
 
 response: HttpResponse = client.send_request(request)
