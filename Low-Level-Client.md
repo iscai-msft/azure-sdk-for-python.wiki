@@ -154,14 +154,13 @@ Let's make the same call as in the [previous example](#create-your-own-httpreque
     )
     ```
 
-2. Import our multi-API request preparers, and pass the API version through the required positional parameter `api_version`
+2. Import our multi-API request preparers, and pass the API version through the kwarg `api_version`
 
     ```python
     from azure.pets.protocol import prepare_cute_pets
     from azure.core.protocol import HttpRequest
 
     request: HttpRequest = prepare_cute_pets(
-        api_version="v3.0",
         body={
             "pets": [
                 {
@@ -175,7 +174,8 @@ Let's make the same call as in the [previous example](#create-your-own-httpreque
                     "favoriteFood": "fish"
                 }
             ]
-        }
+        },
+        api_version="v3.0",
     )
     ```
 
@@ -374,7 +374,6 @@ client = PetsClient(
 )
 
 request: HttpRequest = prepare_cute_pets(
-    api_version="v3.0",
     body={
         "pets": [
             {
@@ -388,7 +387,8 @@ request: HttpRequest = prepare_cute_pets(
                 "favoriteFood": "fish"
             }
         ]
-    }
+    },
+    api_version="v3.0",
 )
 
 response: HttpResponse = client.send_request(request)
