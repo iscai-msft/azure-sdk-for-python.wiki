@@ -199,7 +199,7 @@ Our `send_request` call returns an [`HttpResponse`][azure_core_http_response].
 ### Error handling
 
 The response you get back from `send_request` will not automatically raise if your response is an error.
-If you wish to raise an error if your response is bad, call `.raise_for_status()` on your returned
+If you wish to raise an error if your response is bad, call [`.raise_for_status()`][azure_core_raise_for_status] on your returned
 response. This will raise an [exception defined in `azure-core`][azure_core_exceptions] if the response is bad.
 Otherwise, nothing will happen. To get the full error response body, look at the string representation of your error.
 
@@ -452,6 +452,7 @@ client = PetsClient(
 [azure_core_http_request]: https://docsupport.blob.core.windows.net/$web/azure-core/azure.core.html#azure.core.protocol.HttpRequest
 [azure_core_http_response]: https://docsupport.blob.core.windows.net/$web/azure-core/azure.core.html#azure.core.protocol.HttpResponse
 [azure_core_async_http_response]: https://docsupport.blob.core.windows.net/$web/azure-core/azure.core.html#azure.core.protocol.AsyncHttpResponse
+[azure_core_raise_for_status]: https://docsupport.blob.core.windows.net/$web/azure-core/azure.core.html#azure.core.protocol.HttpResponse.raise_for_status
 [python_logging]: https://docs.python.org/3.5/library/logging.html
 [code_of_conduct]: https://opensource.microsoft.com/codeofconduct/
 [coc_faq]: https://opensource.microsoft.com/codeofconduct/faq/
