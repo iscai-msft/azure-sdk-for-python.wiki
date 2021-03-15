@@ -201,7 +201,7 @@ Our `send_request` call returns an [`HttpResponse`][azure_core_http_response].
 The response you get back from `send_request` will not automatically raise if your response is an error.
 If you wish to raise an error if your response is bad, call `.raise_for_status()` on your returned
 response. This will raise an [exception defined in `azure-core`][azure_core_exceptions] if the response is bad.
-Otherwise, nothing will happen.
+Otherwise, nothing will happen. To get the full error response body, look at the string representation of your error.
 
 ### JSON response
 
@@ -214,11 +214,16 @@ Putting this all together, see our code snippets for how you can deal with your 
 
 response: HttpResponse = client.send_request(request)
 
-response.raise_for_status()  # raises an error if your response is not good
+try:
 
-json_response = response.json()  # get your response as a json object
+    response.raise_for_status()  # raises an error if your response is not good
 
-# Now play with your JSON response!
+    json_response = response.json()  # get your response as a json object
+
+    # Now play with your JSON response!
+
+except HttpResponseError as e:
+    print(str(e))
 ```
 
 ### Stream Downloading
@@ -229,9 +234,12 @@ manage the resultant stream to avoid unclosed sockets and memory leaks.
 
 ```python
 # iterate over the chunks in your stream
-with client.send_request(request, stream_response=True) as response:
-  response.raise_for_status()
-  bytes = [d for d in response.iter_bytes()]
+try:
+    with client.send_request(request, stream_response=True) as response:
+    response.raise_for_status()
+    bytes = [d for d in response.iter_bytes()]
+except HttpResponseError as e:
+    print(str(e))
 ```
 
 ## Async Clients
@@ -287,13 +295,17 @@ the async call returns asynchronous response [`AsyncHttpResponse`][azure_core_as
 
 response: AsyncHttpResponse = await client.send_request(request)
 
-response.raise_for_status()  # raises an error if your response is not good
+try:
+    response.raise_for_status()  # raises an error if your response is not good
 
-await response.load_body()  # loads the memory into the body, so the following sync methods can access it
+    await response.load_body()  # loads the memory into the body, so the following sync methods can access it
 
-json_response = response.json()  # get your response as a json object
+    json_response = response.json()  # get your response as a json object
 
-# Now play with your JSON response!
+    # Now play with your JSON response!
+
+except HttpResponseError as e:
+    print(str(e))
 ```
 
 ### Async Stream Downloading
@@ -351,8 +363,7 @@ try:
     json_response = response.json()
     # Play with your response!
 except HttpResponseError:
-    print(f"Failed with status code {response.status_code}")
-    print(json.dumps(response.json(), indent=True))
+    print(str(e))
 ```
 
 ### Using Our Request Preparers
@@ -395,8 +406,7 @@ try:
     json_response = response.json()
     # Play with your response!
 except HttpResponseError:
-    print(f"Failed with status code {response.status_code}")
-    print(json.dumps(response.json(), indent=True))
+    print(str(e))
 ```
 
 ## Troubleshooting
