@@ -78,17 +78,17 @@ Next, you need to create the request you want to be sent to the service.
 
 You have two options here: [create the `HttpRequest` fully by yourself](#create-your-own-httprequest), or [enlist the help of our request preparers](#use-our-request-preparers).
 
-When creating your `HttpRequest`, always refer to your service's REST API docs to see what they should look like.
+When creating your [`HttpRequest`][azure_core_http_request], always refer to your service's REST API docs to see what they should look like.
 
-### Create Your Own `HttpRequest`
+### Create Your Own [`HttpRequest`][azure_core_http_request]
 
-Creating an `HttpRequest` by yourself offers you the most flexibility, and is always a great fallback option.
+Creating an [`HttpRequest`][azure_core_http_request] by yourself offers you the most flexibility, and is always a great fallback option.
 
 One thing to note for the `url` you pass to your request: it can either by absolute, or you can pass in a relative url.
 Relative urls will be relative to the `endpoint` parameter you pass your client.
 
 Below is a code
-example for how to create an `HttpRequest`. Here we `POST` a `json` body to a service's `3.0` endpoint.
+example for how to create an [`HttpRequest`][azure_core_http_request]. Here we `POST` a `json` body to a service's `3.0` endpoint.
 
 ```python
 from azure.core.protocol import HttpRequest
@@ -132,52 +132,52 @@ Let's make the same call as in the [previous example](#create-your-own-httpreque
 
 1. Directly import the API version of the request preparers you want to use
 
-    ```python
-    from azure.pets.protocol.v3_0 import prepare_cute_pets
-    from azure.core.protocol import HttpRequest
+   ```python
+   from azure.pets.protocol.v3_0 import prepare_cute_pets
+   from azure.core.protocol import HttpRequest
 
-    request: HttpRequest = prepare_cute_pets(
-        body={
-            "pets": [
-                {
-                    "name": "Fido",
-                    "age": 42,
-                    "favoriteFood": "meat"
-                },
-                {
-                    "name": "Bessie",
-                    "age": 1,
-                    "favoriteFood": "fish"
-                }
-            ]
-        },
-    )
-    ```
+   request: HttpRequest = prepare_cute_pets(
+       body={
+           "pets": [
+               {
+                   "name": "Fido",
+                   "age": 42,
+                   "favoriteFood": "meat"
+               },
+               {
+                   "name": "Bessie",
+                   "age": 1,
+                   "favoriteFood": "fish"
+               }
+           ]
+       },
+   )
+   ```
 
 2. Import our multi-API request preparers, and pass the API version through the kwarg `api_version`
 
-    ```python
-    from azure.pets.protocol import prepare_cute_pets
-    from azure.core.protocol import HttpRequest
+   ```python
+   from azure.pets.protocol import prepare_cute_pets
+   from azure.core.protocol import HttpRequest
 
-    request: HttpRequest = prepare_cute_pets(
-        body={
-            "pets": [
-                {
-                    "name": "Fido",
-                    "age": 42,
-                    "favoriteFood": "meat"
-                },
-                {
-                    "name": "Bessie",
-                    "age": 1,
-                    "favoriteFood": "fish"
-                }
-            ]
-        },
-        api_version="v3.0",
-    )
-    ```
+   request: HttpRequest = prepare_cute_pets(
+       body={
+           "pets": [
+               {
+                   "name": "Fido",
+                   "age": 42,
+                   "favoriteFood": "meat"
+               },
+               {
+                   "name": "Bessie",
+                   "age": 1,
+                   "favoriteFood": "fish"
+               }
+           ]
+       },
+       api_version="v3.0",
+   )
+   ```
 
 ## 3. Send the Request
 
@@ -194,7 +194,7 @@ response: HttpResponse = client.send_request(request)
 
 ## 4. Handle the Response
 
-Our `send_request` call returns an `HttpResponse`.
+Our `send_request` call returns an [`HttpResponse`][azure_core_http_response].
 
 ### Error handling
 
@@ -203,12 +203,10 @@ If you wish to raise an error if your response is bad, call `.raise_for_status()
 response. This will raise an [exception defined in `azure-core`][azure_core_exceptions] if the response is bad.
 Otherwise, nothing will happen.
 
-
 ### JSON response
 
 If the response you get back should be a `json` object, you can call `.json()` on your response
 to get it `json`-deserialized.
-
 
 Putting this all together, see our code snippets for how you can deal with your response object
 
@@ -223,7 +221,6 @@ json_response = response.json()  # get your response as a json object
 # Now play with your JSON response!
 ```
 
-
 ### Stream Downloading
 
 We also offer a way to stream downloading using context managers. To stream,
@@ -236,7 +233,6 @@ with client.send_request(request, stream_response=True) as response:
   response.raise_for_status()
   bytes = [d for d in response.iter_bytes()]
 ```
-
 
 ## Async Clients
 
@@ -284,7 +280,8 @@ response: AsyncHttpResponse = await client.send_request(request)
 ### Async Response Handling
 
 The main difference between [sync](#4-handle-the-response "Handle the Response") and async response handling is
-the need to first load the whole response so following sync methods can access the response's body.
+the need to first load the whole response so following sync methods can access the response's body. Additionally,
+the async call returns asynchronous response [`AsyncHttpResponse`][azure_core_async_http_response] instead.
 
 ```python
 
@@ -302,7 +299,7 @@ json_response = response.json()  # get your response as a json object
 ### Async Stream Downloading
 
 Async stream downloading differs from [sync stream downloading](#stream-downloading), as users have to
-use async context management and iteration to accommodate network calls. 
+use async context management and iteration to accommodate network calls.
 
 ```python
 # iterate over the chunks in your stream
@@ -435,7 +432,6 @@ client = PetsClient(
 [azure_identity_docs]: https://docs.microsoft.com/python/api/overview/azure/identity-readme?view=azure-python
 [http_response]: https://docs.microsoft.com/python/api/azure-core/azure.core.pipeline.transport.httpresponse?view=azure-python
 [azure_identity_pip]: https://pypi.org/project/azure-identity/
-
 [aad_authentication]: https://docs.microsoft.com/azure/cognitive-services/authentication?tabs=powershell#authenticate-with-an-authentication-token
 [identity_credentials]: https://github.com/Azure/azure-sdk-for-python/tree/master/sdk/identity/azure-identity#credentials
 [default_azure_credential]: https://docs.microsoft.com/python/api/azure-identity/azure.identity.defaultazurecredential?view=azure-python
@@ -443,7 +439,9 @@ client = PetsClient(
 [bearer_token_credential_policy]: https://docs.microsoft.com/python/api/azure-core/azure.core.pipeline.policies.bearertokencredentialpolicy?view=azure-python
 [azure_key_credential_policy]: https://docs.microsoft.com/python/api/azure-core/azure.core.pipeline.policies.azurekeycredentialpolicy?view=azure-python
 [azure_core_exceptions]: https://docs.microsoft.com/python/api/azure-core/azure.core.exceptions?view=azure-python
-
+[azure_core_http_request]: https://docsupport.blob.core.windows.net/$web/azure-core/azure.core.html#azure.core.protocol.HttpRequest
+[azure_core_http_response]: https://docsupport.blob.core.windows.net/$web/azure-core/azure.core.html#azure.core.protocol.HttpResponse
+[azure_core_async_http_response]: https://docsupport.blob.core.windows.net/$web/azure-core/azure.core.html#azure.core.protocol.AsyncHttpResponse
 [python_logging]: https://docs.python.org/3.5/library/logging.html
 [code_of_conduct]: https://opensource.microsoft.com/codeofconduct/
 [coc_faq]: https://opensource.microsoft.com/codeofconduct/faq/
