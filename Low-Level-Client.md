@@ -202,7 +202,7 @@ from azure.example.rest import build_json_request
 from azure.core.exceptions import HttpResponseError
 
 credential: str = "myCredential"
-client = PetsClient(
+client = ExampleClient(
     endpoint="https://example.org",
     credential=DefaultAzureCredential()
 )
@@ -227,7 +227,7 @@ except HttpResponseError:
 ```python
 from azure.identity.aio import DefaultAzureCredential
 from azure.example.aio import ExampleClient
-from azure.example.rest import build_pet_request
+from azure.example.rest import build_json_request
 from azure.core.exceptions import HttpResponseError
 
 request = build_json_request(
