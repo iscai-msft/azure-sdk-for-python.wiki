@@ -1,8 +1,31 @@
 # Python Low-Level Client
 
+Our low-level clients provide simple, reliable connections to APIs for previews and advanced usage.
+
+Here's how to get started:
+
+```pycon
+>>> from azure.identity import DefaultAzureCredential
+>>> from azure.example import ExampleClient
+>>> from azure.example.rest import build_example_request
+>>> client = ExampleClient(endpoint='https://www.example.org/', credential=DefaultAzureCredential())
+>>> request = build_example_request()
+>>> request
+<HttpRequest [GET], url: 'https://www.example.org'>
+>>> response = client.send_request(request)
+>>> response
+<HttpResponse: 200 OK, Content-Type: text/plain>
+>>> response.raise_for_status()
+>>> response.text
+'Happy to see you!'
+```
+
 ## Code Snippets
 
-If you want to jump straight to sample code, go see our [examples](#examples). In the following sections, we break down each section in the example code.
+**Code snippets for how to use our Low-Level clients**:
+
+1. [Sync client](#sync-client)
+2. [Async client](#async-client)
 
 ## What is a Low-Level Client
 
@@ -20,11 +43,11 @@ We will go into each step in the following sections
 
 ## 1. Initialize Your Client
 
-First you import your client from the namespace of your package. For example, let's say your namespace is `azure.pets` and your client's name
-is `PetsClient`. Your import would look like
+First you import your client from the namespace of your package. For example, let's say your namespace is `azure.example` and your client's name
+is `ExampleClient`. Your import would look like
 
 ```python
-from azure.pets import PetsClient
+from azure.example import ExampleClient
 ```
 
 Most clients require authenticating through their `credential` parameter. Depending on what authentication support your library is using, you can either [authenticate-with-aad](#authenticating-with-aad) or [authenticate with an `AzureKeyCredential`](#authenticating-with-azurekeycredential).
@@ -48,10 +71,10 @@ The following code snippet shows you how to authenticate with a [`DefaultAzureCr
 
 ```python
 from azure.identity import DefaultAzureCredential
-from azure.pets import PetsClient
+from azure.example import ExampleClient
 
-client = PetsClient(
-    endpoint="https://myPets",
+client = ExampleClient(
+    endpoint="https://www.example.org/",
     credential=DefaultAzureCredential()
 )
 ```
@@ -63,11 +86,11 @@ Some libraries support authenticating with an [`AzureKeyCredential`][azure_key_c
 
 ```python
 from azure.core.credentials import AzureKeyCredential
-from azure.pets import PetsClient
+from azure.example import ExampleClient
 
 credential: str = "myCredential"
-client = PetsClient(
-    endpoint="https://myPets",
+client = ExampleClient(
+    endpoint="https://www.example.org/",
     credential=AzureKeyCredential(credential)
 )
 ```
@@ -76,120 +99,60 @@ client = PetsClient(
 
 Next, you need to create the request you want to be sent to the service.
 
-You have two options here: [create the `HttpRequest` fully by yourself](#create-your-own-httprequest), or [enlist the help of our request preparers](#use-our-request-preparers).
+We offer [request builders](#use-our-request-builders) to make creating your `HttpRequest`s easier. When using our request builders, you won't have to keep track of what
+exact URL to send your request to, and we have parameters and kwargs to track what you need to pass to the service. 
+
+For more advanced uses, you can also [create your `HttpRequest` fully by yourself](#create-your-own-httprequest)
 
 When creating your [`HttpRequest`][azure_core_http_request], always refer to your service's REST API docs to see what they should look like.
 
-### Create Your Own [`HttpRequest`][azure_core_http_request]
+### Use our Request Builders
 
-Creating an [`HttpRequest`][azure_core_http_request] by yourself offers you the most flexibility, and is always a great fallback option.
+Our request builders:
 
-One thing to note for the `url` you pass to your request: it can either by absolute, or you can pass in a relative url.
-Relative urls will be relative to the `endpoint` parameter you pass your client.
+* Keep track of the URL and method of the call, so you don't have to
+* Let you know what parameters the service needs
+* Take care of formatting your parameters
 
-Below is a code
-example for how to create an [`HttpRequest`][azure_core_http_request]. Here we `POST` a `json` body to a service's `3.0` endpoint.
+These request builders are located in the `rest` folder of our libraries.
+
+Now, let's make a request with a `json` body.
 
 ```python
-from azure.core.protocol import HttpRequest
+from azure.example.rest import build_json_request
 
-# Can use any of the following urls, the request will end up the same
-# Relative urls are relative to the `endpoint` param you pass your client
-
-absolute_url = "https://myPets/cutePets"
-relative_url = "/cutePets"
-
-request = HttpRequest("POST", relative_url,
-    json={
-        "pets": [
-            {
-                "name": "Fido",
-                "age": 42,
-                "favoriteFood": "meat"
-            },
-            {
-                "name": "Bessie",
-                "age": 1,
-                "favoriteFood": "fish"
-            }
-        ]
-    },
-    params={"api-version": "v3.0"}
+request = build_json_request(
+    json={"document": "Hello world!"},
+    language="en",
 )
 ```
 
-### Use our Request Preparers
+### Create Your Own [`HttpRequest`][azure_core_http_request]
 
-We also offer request preparers to help you create requests for each of the documented endpoints. These preparers are included in the `protocol` folder of our libraries. With the request preparers, we handle things like
-the URL path and formatting query and header parameters. We also provide better intellisense, so you know just what to pass to our preparers.
+For more advanced scenarios, you can also create your own [`HttpRequest`][azure_core_http_request].
 
-API versions are an important part of our request preparers, so they are always tied to our request preparers. With different API versions,
-the arguments to your method calls may also change, so please be aware of this behavior.
+Let's make the same request as we do in our [previous example](#use-our-request-builders)
 
-We allow two ways to assert the API version you would like when using our request preparers. You can see our following code snippets and choose which one works best for you.
+```python
+from azure.core.rest import HttpRequest
 
-Let's make the same call as in the [previous example](#create-your-own-httprequest "Create Your Own `HttpRequest`").
-
-1. Directly import the API version of the request preparers you want to use
-
-   ```python
-   from azure.pets.protocol.v3_0 import prepare_cute_pets
-   from azure.core.protocol import HttpRequest
-
-   request: HttpRequest = prepare_cute_pets(
-       body={
-           "pets": [
-               {
-                   "name": "Fido",
-                   "age": 42,
-                   "favoriteFood": "meat"
-               },
-               {
-                   "name": "Bessie",
-                   "age": 1,
-                   "favoriteFood": "fish"
-               }
-           ]
-       },
-   )
-   ```
-
-2. Import our multi-API request preparers, and pass the API version through the kwarg `api_version`
-
-   ```python
-   from azure.pets.protocol import prepare_cute_pets
-   from azure.core.protocol import HttpRequest
-
-   request: HttpRequest = prepare_cute_pets(
-       body={
-           "pets": [
-               {
-                   "name": "Fido",
-                   "age": 42,
-                   "favoriteFood": "meat"
-               },
-               {
-                   "name": "Bessie",
-                   "age": 1,
-                   "favoriteFood": "fish"
-               }
-           ]
-       },
-       api_version="v3.0",
-   )
-   ```
+# this URL is relative to the endpoint we passed our client
+request = HttpRequest("POST", "/helloWorld",
+    json={"document": "Hello world!"},
+    params={"language": "en"}
+)
+```
 
 ## 3. Send the Request
 
-Now, we pass this request to your client's `send_request` method.
+Now, we pass this request to your client's `send_request` method. This actually makes the network call.
 
 ```python
-from azure.pets import PetsClient
-from azure.core.protocol import HttpResponse
+from azure.example import ExampleClient
 
-# Create your request. See above examples for how to.
+# Pass the request you created to our client's send_request
 
-response: HttpResponse = client.send_request(request)
+response = client.send_request(request)
 ```
 
 ## 4. Handle the Response
@@ -200,8 +163,14 @@ Our `send_request` call returns an [`HttpResponse`][azure_core_http_response].
 
 The response you get back from `send_request` will not automatically raise if your response is an error.
 If you wish to raise an error if your response is bad, call [`.raise_for_status()`][azure_core_raise_for_status] on your returned
-response. This will raise an [exception defined in `azure-core`][azure_core_exceptions] if the response is bad.
-Otherwise, nothing will happen. To get the full error response body, look at the string representation of your error.
+response.
+
+```python
+try:
+    response.raise_for_status()  # raises an error if your response is not good
+except HttpResponseError as e:
+    print(str(e))
+```
 
 ### JSON response
 
@@ -212,151 +181,38 @@ Putting this all together, see our code snippets for how you can deal with your 
 
 ```python
 
-response: HttpResponse = client.send_request(request)
-
+response = client.send_request(request)
 try:
-
     response.raise_for_status()  # raises an error if your response is not good
-
     json_response = response.json()  # get your response as a json object
-
     # Now play with your JSON response!
 
 except HttpResponseError as e:
     print(str(e))
-```
-
-### Stream Downloading
-
-We also offer a way to stream downloading using context managers. To stream,
-you have to pass `stream_response=True` to your `send_request` call and context
-manage the resultant stream to avoid unclosed sockets and memory leaks.
-
-```python
-# iterate over the chunks in your stream
-try:
-    with client.send_request(request, stream_response=True) as response:
-    response.raise_for_status()
-    bytes = [d for d in response.iter_bytes()]
-except HttpResponseError as e:
-    print(str(e))
-```
-
-## Async Clients
-
-All of our low-level client libraries also include async clients. A lot of the code you write using sync and async clients will be the same
-(i.e. request preparation is completely sansio, so this portion of your code will look the same). This section will only include example code
-for the sections that are different
-
-### Initializing Your Async Client
-
-Initializing and authenticating an async client is largely the same as doing so for [a sync client](#1-initialize-your-client "Initialize Your Client"),
-what changes is the import location. Async clients reside
-in the `aio` folder of the namespace.
-
-Authenticating with [Azure Active Directory (AAD) token credential][aad_authentication] also differs,
-as you will have to use the async version of each credential.
-
-Below, we create an async client and authenticate with async [`DefaultAzureCredential`][default_azure_credential]
-
-```python
-from azure.identity.aio import DefaultAzureCredential
-from azure.pets.aio import PetsClient
-
-
-client = PetsClient(
-    endpoint="https://myPets",
-    credential=DefaultAzureCredential()
-)
-```
-
-Make sure to close your clients and credentials after using to avoid unclosed client sessions!
-
-### Async send_request
-
-As you are making an async network call, you need to await the response of `.send_request()`.
-
-```python
-from azure.pets.aio import PetsClient
-from azure.core.protocol import AsyncHttpResponse
-
-# Create your request. See above examples for how to.
-
-response: AsyncHttpResponse = await client.send_request(request)
-```
-
-### Async Response Handling
-
-The main difference between [sync](#4-handle-the-response "Handle the Response") and async response handling is
-the need to first load the whole response so following sync methods can access the response's body. Additionally,
-the async call returns asynchronous response [`AsyncHttpResponse`][azure_core_async_http_response] instead.
-
-```python
-
-response: AsyncHttpResponse = await client.send_request(request)
-
-try:
-    response.raise_for_status()  # raises an error if your response is not good
-
-    await response.load_body()  # loads the memory into the body, so the following sync methods can access it
-
-    json_response = response.json()  # get your response as a json object
-
-    # Now play with your JSON response!
-
-except HttpResponseError as e:
-    print(str(e))
-```
-
-### Async Stream Downloading
-
-Async stream downloading differs from [sync stream downloading](#stream-downloading), as users have to
-use async context management and iteration to accommodate network calls.
-
-```python
-# iterate over the chunks in your stream
-async with client.send_request(request) as response:
-  bytes = [d async for d in response.iter_bytes()]
 ```
 
 ## Examples
 
-See our code examples for the full end-to-end scenario of our low-level client using both
-[raw requests](#using-raw-requests) and [our request preparers](#using-our-request-preparers).
-
-### Using Raw Requests
+### Sync Client
 
 ```python
-from azure.core.credentials import AzureKeyCredential
-from azure.pets import PetsClient
-from azure.core.protocol import HttpRequest, HttpResponse
+from azure.identity import DefaultAzureCredential
+from azure.example import ExampleClient
+from azure.example.rest import build_json_request
 from azure.core.exceptions import HttpResponseError
 
 credential: str = "myCredential"
 client = PetsClient(
-    endpoint="https://myPets",
-    credential=AzureKeyCredential(credential)
+    endpoint="https://example.org",
+    credential=DefaultAzureCredential()
 )
 
-request = HttpRequest("POST", "/cutePets",
-    json={
-        "pets": [
-            {
-                "name": "Fido",
-                "age": 42,
-                "favoriteFood": "meat"
-            },
-            {
-                "name": "Bessie",
-                "age": 1,
-                "favoriteFood": "fish"
-            }
-        ]
-    },
-    params={"api-version": "v3.0"}
+request = build_json_request(
+    json={"document": "Hello world!"},
+    language="en",
 )
 
-response: HttpResponse = client.send_request(request)
+response = client.send_request(request)
 
 try:
     response.raise_for_status()
@@ -366,47 +222,30 @@ except HttpResponseError:
     print(str(e))
 ```
 
-### Using Our Request Preparers
+### Async Client
 
 ```python
-from azure.core.credentials import AzureKeyCredential
-from azure.pets import PetsClient
-from azure.pets.protocol import prepare_cute_pets
-from azure.core.protocol import HttpRequest, HttpResponse
+from azure.identity.aio import DefaultAzureCredential
+from azure.example.aio import ExampleClient
+from azure.example.rest import build_pet_request
 from azure.core.exceptions import HttpResponseError
 
-credential: str = "myCredential"
-client = PetsClient(
-    endpoint="https://myPets",
-    credential=AzureKeyCredential(credential)
+request = build_json_request(
+    json={"document": "Hello world!"},
+    language="en",
 )
 
-request: HttpRequest = prepare_cute_pets(
-    body={
-        "pets": [
-            {
-                "name": "Fido",
-                "age": 42,
-                "favoriteFood": "meat"
-            },
-            {
-                "name": "Bessie",
-                "age": 1,
-                "favoriteFood": "fish"
-            }
-        ]
-    },
-    api_version="v3.0",
-)
+with DefaultAzureCredential() as credential:
+    with ExampleClient(endpoint="https://example.org", credential=credential) as client:
+        response = await client.send_request(request)
 
-response: HttpResponse = client.send_request(request)
-
-try:
-    response.raise_for_status()
-    json_response = response.json()
-    # Play with your response!
-except HttpResponseError:
-    print(str(e))
+        try:
+            response.raise_for_status()
+            await response.load_body()
+            json_response = response.json()
+            # Play with your response!
+        except HttpResponseError:
+            print(str(e))
 ```
 
 ## Troubleshooting
@@ -427,10 +266,10 @@ headers, can be enabled on a client with the `logging_enable` keyword argument.
 
 ```python
 from azure.identity import DefaultAzureCredential
-from azure.pets import PetsClient
+from azure.example import ExampleClient
 
-client = PetsClient(
-    endpoint="https://myPets",
+client = ExampleClient(
+    endpoint="https://example.org",
     credential=DefaultAzureCredential(),
     logging_enable=True
 )
