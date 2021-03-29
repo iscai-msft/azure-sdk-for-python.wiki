@@ -88,7 +88,7 @@ Some libraries support authenticating with an [`AzureKeyCredential`][azure_key_c
 from azure.core.credentials import AzureKeyCredential
 from azure.example import ExampleClient
 
-credential: str = "myCredential"
+credential = "myCredential"
 client = ExampleClient(
     endpoint="https://www.example.org/",
     credential=AzureKeyCredential(credential)
@@ -196,7 +196,6 @@ from azure.example import ExampleClient
 from azure.example.rest import build_json_request
 from azure.core.exceptions import HttpResponseError
 
-credential: str = "myCredential"
 client = ExampleClient(
     endpoint="https://example.org",
     credential=DefaultAzureCredential()
