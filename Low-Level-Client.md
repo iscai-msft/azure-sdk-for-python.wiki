@@ -99,12 +99,9 @@ client = ExampleClient(
 
 Next, you need to create the request you want to be sent to the service.
 
-We offer [request builders](#use-our-request-builders) to make creating your `HttpRequest`s easier. When using our request builders, you won't have to keep track of what
-exact URL to send your request to, and we have parameters and kwargs to track what you need to pass to the service. 
+We offer [request builders](#use-our-request-builders) to make creating your `HttpRequest`s easier.
 
-For more advanced uses, you can also [create your `HttpRequest` fully by yourself](#create-your-own-httprequest)
-
-When creating your [`HttpRequest`][azure_core_http_request], always refer to your service's REST API docs to see what they should look like.
+For more advanced users, you can also [create your `HttpRequest` fully by yourself](#create-your-own-httprequest)
 
 ### Use our Request Builders
 
@@ -150,9 +147,7 @@ Now, we pass this request to your client's `send_request` method. This actually 
 ```python
 from azure.example import ExampleClient
 
-# Pass the request you created to our client's send_request
-
-response = client.send_request(request)
+response = client.send_request(request) # makes the network call
 ```
 
 ## 4. Handle the Response
