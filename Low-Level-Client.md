@@ -116,9 +116,9 @@ These request builders are located in the `rest` folder of our libraries.
 Now, let's make a request with a `json` body.
 
 ```python
-from azure.example.rest import build_foo_request
+from azure.example.rest import build_analyze_text_request
 
-request = build_foo_request(
+request = build_analyze_text_request(
     json={"document": "Hello world!"},
     language="en",
 )
@@ -193,7 +193,7 @@ except HttpResponseError as e:
 ```python
 from azure.identity import DefaultAzureCredential
 from azure.example import ExampleClient
-from azure.example.rest import build_foo_request
+from azure.example.rest import build_analyze_text_request
 from azure.core.exceptions import HttpResponseError
 
 client = ExampleClient(
@@ -201,7 +201,7 @@ client = ExampleClient(
     credential=DefaultAzureCredential()
 )
 
-request = build_foo_request(
+request = build_analyze_text_request(
     json={"document": "Hello world!"},
     language="en",
 )
@@ -221,10 +221,10 @@ except HttpResponseError:
 ```python
 from azure.identity.aio import DefaultAzureCredential
 from azure.example.aio import ExampleClient
-from azure.example.rest import build_foo_request
+from azure.example.rest import build_analyze_text_request
 from azure.core.exceptions import HttpResponseError
 
-request = build_foo_request(
+request = build_analyze_text_request(
     json={"document": "Hello world!"},
     language="en",
 )
