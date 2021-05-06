@@ -110,8 +110,10 @@ Our request builders:
 * Keep track of the URL and method of the call, so you don't have to
 * Let you know what parameters the service needs
 * Take care of formatting your parameters
+* Will be grouped into submodules if there's a natural grouping to them.
 
-These request builders are located in the `rest` folder of our libraries.
+These request builders are located in the `rest` module of our libraries. If there's
+a natural grouping to request builders, these submodule groups will live inside the `rest` module.
 
 Now, let's make a request with a `json` body.
 
@@ -121,6 +123,17 @@ from azure.example.rest import build_analyze_text_request
 request = build_analyze_text_request(
     json={"document": "Hello world!"},
     language="en",
+)
+```
+
+If the `rest` module has grouped submodules, we recommend importing the whole submodule like this to
+avoid name conflicts:
+
+```python
+from azure.example.rest import languages
+
+request = languages.build_detect_request(
+    json={"document": "世界你好！"}
 )
 ```
 
