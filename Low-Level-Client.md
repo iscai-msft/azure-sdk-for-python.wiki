@@ -50,7 +50,7 @@ is `ExampleClient`. Your import would look like
 from azure.example import ExampleClient
 ```
 
-Most clients require authenticating through their `credential` parameter. Depending on what authentication support your library is using, you can either [authenticate-with-aad](#authenticating-with-aad) or [authenticate with an `AzureKeyCredential`](#authenticating-with-azurekeycredential).
+Most clients require authenticating through their `credential` parameter. Depending on what authentication support your library is using, you can either [authenticate with aad](#authenticating-with-aad) or [authenticate with an `AzureKeyCredential`](#authenticating-with-azurekeycredential).
 
 Additionally, most of our clients accept an `endpoint` parameter at initialization, usually a link to your own resource.
 
