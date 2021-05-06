@@ -56,16 +56,11 @@ Additionally, most of our clients accept an `endpoint` parameter at initializati
 
 ### Authenticating with AAD
 
-Depending on your library, our clients support authenticating with an [Azure Active Directory (AAD) token credential][aad_authentication]. We always recommend
-using a [credential type][identity_credentials] obtained from the [`azure-identity`][azure_identity_docs] library for AAD authentication. For this example,
-we use the most common [`DefaultAzureCredential`][default_azure_credential].
-
-As an installation note, the [`azure-identity`][azure_identity_docs] library is not a dependency of this library. Please pip install [`azure-identity`][azure_identity_pip]
-before using [AAD authentication][aad_authentication]
-
+If your client supports authenticating with an [Azure Active Directory (AAD) token credential][aad_authentication], we provide a convenient library for AAD authentication called [`azure-identity`][azure_identity_docs] that can be installed additionally with:
 ```bash
 pip install azure-identity
 ```
+Once [`azure-identity`][azure_identity_pip] is installed, the simplest way to authenticate is to use the [`DefaultAzureCredential`][default_azure_credential] class.
 
 The following code snippet shows you how to authenticate with a [`DefaultAzureCredential`][default_azure_credential].
 
